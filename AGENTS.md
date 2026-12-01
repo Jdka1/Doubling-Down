@@ -25,3 +25,4 @@ Python 3 with `numpy` and `matplotlib` (plus Jupyter to run the notebook). Use a
 - Keep the README concise.
 - Never commit secrets. The notebook's embedded base64 images are expected.
 - Commit messages are short and imperative. Work on `main`.
+- The main simulations use `win_prob=0.5`. The parametric sweep covers 0.45, 0.48, 0.50 and 0.52.

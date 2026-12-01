@@ -1,6 +1,6 @@
 # Doubling-Down
 
-Monte Carlo test of the **Martingale betting strategy**: bet $1 on a coin flip, double the bet after every loss, reset to $1 after a win. It looks like a guaranteed way to win, because one win recovers all earlier losses plus $1. The experiment checks whether that holds when the odds are slightly unfair (48% win chance, like roulette), the bankroll is finite and the table has a bet cap.
+Monte Carlo test of the **Martingale betting strategy**: bet $1 on a coin flip, double the bet after every loss, reset to $1 after a win. It looks like a guaranteed way to win, because one win recovers all earlier losses plus $1. The main simulations use a fair coin ($p=0.5$) with a finite bankroll and a bet cap. The sweep below also covers unfair odds ($p=0.45$ and $0.48$, like roulette) and favorable odds ($p=0.52$).
 
 Code and simulations are in [`doubling_down.ipynb`](doubling_down.ipynb). The plots below come from the notebook's code, run with seed 42.
 
@@ -28,31 +28,31 @@ Here $2q>1$ when $p<\tfrac12$, so $(2q)^n$ grows with $n$ and the cycle EV is ne
 
 ## Results
 
-### 1. Individual games
+### 1. Individual games ($p=0.5$)
 ![Intra-game trajectories](images/intra_game.png)
 
-Most runs climb slowly in small steps, then drop sharply during a losing streak. A run either recovers, as Run 1 and Run 5 do, or the doubling bets exhaust the bankroll and it goes to $0, as Runs 4 and 8 do. The strategy produces many small wins and a few very large losses.
+Most runs climb slowly in small steps, then drop sharply during a losing streak. A run either recovers, as Runs 1, 5 and 7 do, or the doubling bets exhaust the bankroll and it goes to $0, as Runs 4 and 8 do. Even with a fair coin the strategy produces many small wins and a few very large losses.
 
-### 2. Final outcomes (500 games, $100 start, stop at $150 or after 200 flips, $p=0.48$)
+### 2. Final outcomes (500 games, $100 start, stop at $150 or after 200 flips, $p=0.5$)
 ![Final outcomes](images/final_outcomes.png)
 
-About 56% of games reach the $150 goal, but about 41% end in ruin. The average final bankroll is about $87, below the $100 start. The frequent wins are paid for by the rarer, larger losses.
+About 65% of games reach the $150 goal and about 32% end in ruin. The average final bankroll is about $100, which equals the start. The frequent wins are exactly offset by the rarer, larger losses.
 
-**Theory.** The game stops at bust, at the goal or at 200 flips, so the boxed formula gives $\mathbb{E}[W_T] = 100 - 0.04\,\mathbb{E}[\text{wagered}]$. The observed mean of $\approx 87.2$ implies about $\$320$ wagered per game. The distribution is bimodal: probability mass $\approx 0.56$ at $150$, $\approx 0.41$ at $0$, and the rest in between. A "56% win rate" and a negative EV are consistent, because a typical win nets about $+\$50$ and a bust costs the full $\$100$.
+**Theory.** With $p=\tfrac12$ the boxed formula gives $\mathbb{E}[W_T]=W_0=100$ exactly, because the wager term is multiplied by $1-2p=0$. The distribution is bimodal, with mass $\approx 0.65$ at $150$ and $\approx 0.32$ at $0$, and the rest in between. As a check, $0.65\times150\approx 98$, and the in-between outcomes make up the remaining $\approx 2$. A 65% win rate and a zero EV are consistent: a typical win nets about $+\$50$ and a bust costs the full $\$100$, so the win rate is $\approx 2/3$.
 
-### 3. Expected value over time (5,000 games, $p=0.48$)
+### 3. Expected value over time (5,000 games, $p=0.5$)
 ![EV over time](images/ev_over_time.png)
 
-The average bankroll falls steadily, from $100 to about $79 after 200 flips. With a negative edge per flip, no betting pattern makes the expected value positive. Martingale only changes how the losses are spread out.
+The average bankroll stays close to $100 for all 200 flips. The wiggles of about $\pm$1 are sampling noise, since the mean of 5,000 games still has a standard error of roughly $\$1$. Doubling the bet after losses doesn't create an edge, and it doesn't create a loss either.
 
-**Theory.** $\mathbb{E}[W_t] = 100 - 0.04\,\mathbb{E}[\sum_{s\le t} b_s]$, so the curve's slope at flip $t$ is $-0.04\,\mathbb{E}[b_t]$. If the bet were always $\$1$, the curve would be the straight line $100-0.04t$, ending at $92$. The observed end value of $\approx 79$ implies about $\$525$ wagered over 200 flips, which is an average bet of about $\$2.6$. That is the cost of doubling: the average bet is larger than the base bet. Bust paths contribute $0$ afterwards, so the slope flattens slightly.
+**Theory.** $\mathbb{E}[W_t]=100$ for every $t$, so the true curve is a flat line at the break-even level. Any drift away from it is Monte Carlo error. Bust paths contribute $0$, and the rarer huge-bet paths contribute offsetting amounts.
 
-### 4. Expected net profit vs. bankroll size (2,000 games each, 100 flips, $p=0.48$)
+### 4. Expected net profit vs. bankroll size (2,000 games each, 100 flips, $p=0.5$)
 ![EV vs bankroll](images/ev_vs_bankroll.png)
 
-A bigger bankroll does not fix it. Expected net profit gets worse as the bankroll grows, from about -$5 at $15 to about -$24 at $511. A larger bankroll survives more consecutive losses, so it keeps betting for the full number of flips. More flips mean more exposure to the house edge, and the rare ruin events cost more.
+Expected net profit is about $0$ at every bankroll, with values between about -$1.2 and +$1.9. The scatter is sampling noise: there is no trend with bankroll size. A bigger bankroll lowers the probability of ruin but doesn't change the expected profit.
 
-**Theory.** $\mathbb{E}[\text{net}] = -0.04\,\mathbb{E}[\text{wagered}]$. A larger $B$ allows deeper doubling, so total wagered increases with $B$. The per-cycle edge $1-(2q)^n = 1-1.04^n$ gets more negative as $n$ grows, from $-0.17$ at $n=4$ ($B=15$) to $-0.27$ at $n=6$ ($B=63$) and beyond. A larger bankroll lowers the *probability* of ruin ($q^n$) but raises the *size* of each loss in proportion, so the expected value does not improve.
+**Theory.** $\mathbb{E}[\text{net}]=0$ for all $B$. The per-cycle edge is $1-(2q)^n=1-1^n=0$ for every $n$, so a larger bankroll ($n$ larger) only rebalances the split between small wins and rare busts, with $P(\text{cycle bust})=2^{-n}$ falling as $n$ grows. The standard error of each point is large because the payoff is heavy-tailed (mostly small gains, occasional large losses), so the simulated points move around zero by about $\pm$1 to 2 dollars.
 
 ### 5. Parametric sweep: win probability × bankroll (5,000 games each, 150 flips)
 ![Parametric sweep](images/parametric_sweep.png)
