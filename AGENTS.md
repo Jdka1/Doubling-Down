@@ -8,8 +8,8 @@ Monte Carlo simulation of the Martingale (double-down-on-loss) betting strategy.
   - `BettingStrategy` and `MartingaleStrategy` choose the bet.
   - `CoinFlipGame` plays one game.
   - `MonteCarloSimulator` runs many games and plots them.
-  - `analyze_ev_over_time` and `analyze_ev_vs_starting_cash` produce the EV plots.
-- `images/`: PNGs embedded in the README: `intra_game`, `final_outcomes`, `ev_over_time`, `ev_vs_bankroll`.
+  - `analyze_ev_over_time` and `analyze_ev_vs_starting_cash` produce the EV plots, and the sweep cells (`run_massive_sweep`) produce the win-probability × bankroll plots.
+- `images/`: PNGs embedded in the README: `intra_game`, `final_outcomes`, `ev_over_time`, `ev_vs_bankroll`, `parametric_sweep`.
 
 ## Setup
 Python 3 with `numpy` and `matplotlib` (plus Jupyter to run the notebook). Use a virtualenv.
